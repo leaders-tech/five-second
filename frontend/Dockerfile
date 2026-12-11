@@ -15,16 +15,12 @@ ENV VITE_BACKEND_URL=${VITE_BACKEND_URL}
 
 RUN npm run build
 
-FROM nginx:1.30.6-alpine-slim AS runtime
+FROM busybox:1.37.0-musl AS runtime
 
-COPY nginx.conf /etc/nginx/nginx.conf
-COPY --from=builder /app/dist /usr/share/nginx/html
+COPY --from=builder /app/dist /www
 
-RUN mkdir -p /tmp/nginx /var/cache/nginx && \
-    chown -R nginx:nginx /tmp/nginx /var/cache/nginx /usr/share/nginx/html
-
-USER nginx
+USER 10001:10001
 
 EXPOSE 8080
 
-CMD ["nginx", "-g", "daemon off;"]
+ENTRYPOINT ["httpd", "-f", "-p", "8080", "-h", "/www"]
