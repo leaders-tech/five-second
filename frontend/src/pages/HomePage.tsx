@@ -1,61 +1,10 @@
-/*
-This file shows the public home page for the starter app.
-Edit this file when the first page text, links, or starter hints change.
-Copy this file as a starting point when you add another public page.
-*/
-
-import { Link } from "react-router-dom";
-
+/* This file runs the no-login five-second timing game and stores local attempts. */
+import { useEffect, useRef, useState } from "react";
+type Phase = "ready" | "running" | "result"; type Attempt = { value: number; delta: number }; const TARGET = 5;
 export function HomePage() {
-  return (
-    <section className="grid gap-6 md:grid-cols-[1.3fr_0.9fr]">
-      <div className="rounded-3xl bg-slate-900 px-8 py-10 text-white shadow-xl shadow-slate-900/20">
-        <p className="mb-3 inline-flex rounded-full bg-white/10 px-3 py-1 text-sm">React + aiohttp + SQLite</p>
-        <h2 className="text-4xl font-semibold leading-tight">A small starter for PWA school projects.</h2>
-        <p className="mt-4 max-w-2xl text-base leading-7 text-slate-200">
-          This template includes login, admin access, notes, tests, migrations, and a WebSocket example. It stays simple on purpose.
-        </p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Link className="rounded-full bg-sky-400 px-5 py-3 font-semibold text-slate-950" to="/login">
-            Open login page
-          </Link>
-        </div>
-      </div>
-      <div className="rounded-3xl border border-slate-200/80 bg-white/80 p-8 shadow-lg shadow-slate-200/60">
-        {import.meta.env.DEV ? <DevUsers /> : <DeployedLoginHint />}
-      </div>
-    </section>
-  );
-}
-
-// Vite sets import.meta.env.DEV only for `make front`. Built apps (Docker, tlfpaas) never show demo passwords.
-function DevUsers() {
-  return (
-    <>
-      <h3 className="text-lg font-semibold text-slate-900">Default users in dev</h3>
-      <div className="mt-4 space-y-3 text-sm text-slate-700">
-        <div className="rounded-2xl bg-slate-50 p-4">
-          <p className="font-medium">Normal user</p>
-          <p>Username: user</p>
-          <p>Password: user</p>
-        </div>
-        <div className="rounded-2xl bg-slate-50 p-4">
-          <p className="font-medium">Admin user</p>
-          <p>Username: admin</p>
-          <p>Password: ADMIN_PASSWORD from .env (admin by default)</p>
-        </div>
-      </div>
-    </>
-  );
-}
-
-function DeployedLoginHint() {
-  return (
-    <>
-      <h3 className="text-lg font-semibold text-slate-900">How to log in</h3>
-      <p className="mt-4 text-sm text-slate-700">
-        Log in as <strong>admin</strong> with the password from the <code>ADMIN_PASSWORD</code> setting.
-      </p>
-    </>
-  );
+  const [phase, setPhase] = useState<Phase>("ready"); const [elapsed, setElapsed] = useState<number | null>(null); const [attempts, setAttempts] = useState<Attempt[]>(() => { try { return JSON.parse(localStorage.getItem("five-second-attempts") ?? "[]"); } catch { return []; } }); const startedAt = useRef(0); const animation = useRef<number | null>(null); const best = attempts.length ? attempts.reduce((a, b) => a.delta < b.delta ? a : b) : null;
+  useEffect(() => () => { if (animation.current) cancelAnimationFrame(animation.current); }, []);
+  const start = () => { startedAt.current = performance.now(); setElapsed(null); setPhase("running"); const tick = () => { animation.current = requestAnimationFrame(tick); }; animation.current = requestAnimationFrame(tick); };
+  const stop = () => { if (phase !== "running") return; if (animation.current) cancelAnimationFrame(animation.current); const value = Number(((performance.now() - startedAt.current) / 1000).toFixed(2)); const next = [{ value, delta: Number(Math.abs(value - TARGET).toFixed(2)) }, ...attempts].slice(0, 5); setElapsed(value); setAttempts(next); localStorage.setItem("five-second-attempts", JSON.stringify(next)); setPhase("result"); };
+  return <main className="game-shell"><aside className="attempts-panel"><h2><span className="history-icon">↶</span> Attempts</h2><div className="attempt-list">{attempts.length ? attempts.map((attempt, index) => <div className="attempt" key={`${attempt.value}-${index}`}><strong>{attempt.value.toFixed(2)} s</strong><span className={attempt.value >= TARGET ? "over" : "under"}>{attempt.value >= TARGET ? "+" : "−"}{attempt.delta.toFixed(2)} s</span></div>) : <p className="empty">Your attempts will appear here.</p>}</div><div className="best-box"><span>Best attempt</span><strong>{best ? `${best.value.toFixed(2)} s` : "—"}</strong></div></aside><section className="game-card"><h1>Five Seconds <span className="spark">✦</span></h1><p className="instruction">Press start, then stop at exactly 5.00s</p><div className={`clock ${phase}`} aria-live="polite"><div className="clock-top"><i/><b/><i/></div><div className="clock-screen">{phase === "running" ? <span className="hidden-clock">?</span> : <><span className="clock-face">{elapsed === null ? "0.00" : elapsed.toFixed(2)}</span><span className="clock-unit">s</span></>}</div><div className="clock-smile"><i/><b/><i/></div></div><div className="controls"><button className={`game-button ${phase === "running" ? "stop-button" : "start-button"}`} onClick={phase === "running" ? stop : start}>{phase === "running" ? "Stop" : "Start"}</button></div>{phase === "result" && <p className="result">{elapsed === TARGET ? "Perfect timing" : `${Math.abs((elapsed ?? 0) - TARGET).toFixed(2)}s away`}</p>}</section></main>;
 }

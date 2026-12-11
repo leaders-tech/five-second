@@ -1,33 +1,10 @@
-/*
-This file keeps the shared frontend CSS and small global style choices.
-Edit this file when global colors, fonts, or page-wide CSS rules change.
-Copy a style pattern here when you add another shared global style block.
-*/
-
+/* This file styles the timing game to match the supplied visual reference. */
 @import "tailwindcss";
-
-:root {
-  font-family: "Segoe UI", "Helvetica Neue", sans-serif;
-  color: #0f172a;
-  background: radial-gradient(circle at top, rgba(111, 168, 255, 0.22), transparent 36%), linear-gradient(180deg, #eff6ff 0%, #f8fafc 52%, #e2e8f0 100%);
-}
-
-body {
-  margin: 0;
-  min-width: 320px;
-  min-height: 100vh;
-}
-
-#root {
-  min-height: 100vh;
-}
-
-a {
-  color: inherit;
-}
-
-button,
-input,
-textarea {
-  font: inherit;
-}
+:root { font-family: Inter, ui-sans-serif, system-ui, sans-serif; color: #14142d; background: #f5f6ff; } * { box-sizing: border-box; } body { margin: 0; min-width: 320px; min-height: 100vh; background: #f5f6ff; } #root { min-height: 100vh; }
+.game-shell { min-height: 100vh; display: grid; grid-template-columns: 260px minmax(0, 540px); align-items: center; justify-content: center; gap: clamp(60px, 7vw, 120px); padding: 40px 32px; background: radial-gradient(circle at 68% 46%, #fff 0, #f8f8ff 38%, #eef0ff 100%); }
+.attempts-panel { align-self: center; width: 260px; padding: 22px 17px 17px; border-radius: 27px; background: #ffffffc9; box-shadow: 0 25px 55px #8589cb19; } .attempts-panel h2 { margin: 0 0 18px 10px; color: #4b4c71; font-size: 21px; } .history-icon { margin-right: 8px; color: #8c62f6; font-size: 27px; vertical-align: -3px; } .attempt-list { display: grid; gap: 8px; } .attempt { display: flex; justify-content: space-between; padding: 12px 16px; border-radius: 22px; background: #f6f7fc; font-size: 16px; } .attempt strong { font-weight: 700; } .attempt span { font-weight: 700; } .attempt .over { color: #ed425e; } .attempt .under { color: #25ae6e; } .empty { margin: 8px 14px 18px; color: #989ab5; line-height: 1.5; } .best-box { margin-top: 15px; padding: 13px 17px 15px; border-radius: 22px; background: #f0eaff; } .best-box span { display: block; color: #77799f; font-size: 15px; } .best-box strong { display: block; margin-top: 3px; color: #6d43ec; font-size: 25px; }
+.game-card { width: 100%; min-width: 0; text-align: center; } .game-card h1 { margin: 0; font-size: clamp(42px, 4vw, 56px); font-weight: 800; letter-spacing: -.055em; } .spark { color: #ffc400; font-size: .55em; vertical-align: top; } .instruction { margin: 10px 0 35px; color: #7d7fa6; font-size: 20px; font-weight: 600; letter-spacing: -.04em; }
+.clock { width: min(100%, 470px); margin: 28px auto 0; padding: 0 28px 18px; position: relative; border: 14px solid #ffc900; border-bottom-width: 18px; border-radius: 82px; background: linear-gradient(145deg,#ffe926,#ffbf00); box-shadow: inset 0 -8px #f49b00, 0 16px 0 #e5d6ff; } .clock-top { position: absolute; top: -34px; left: 13%; right: 13%; display: flex; justify-content: space-between; align-items: end; } .clock-top i { width: 60px; height: 34px; border-radius: 22px 22px 5px 5px; background: #fb5368; } .clock-top b { width: 130px; height: 34px; border-radius: 22px 22px 5px 5px; background: #13c9bf; } .clock-screen { min-height: 155px; display: flex; align-items: baseline; justify-content: center; gap: 8px; margin-top: 15px; padding: 20px 12px 12px; border: 7px solid #f3a900; border-radius: 58px; background: linear-gradient(145deg,#332052,#21183e); color: #fff; overflow: hidden; } .clock-face { font-size: clamp(72px, 8vw, 110px); font-weight: 800; letter-spacing: -.09em; line-height: 1; font-variant-numeric: tabular-nums; } .clock-unit { color: #bb9de9; font-size: 48px; font-weight: 800; } .hidden-clock { color: #fff; font-size: 90px; font-weight: 800; } .clock-smile { height: 26px; display: flex; align-items: center; justify-content: center; gap: 40px; } .clock-smile i { width: 26px; height: 16px; border-radius: 50%; background: #fa6994; } .clock-smile b { width: 46px; height: 22px; border-bottom: 8px solid #30204e; border-radius: 0 0 40px 40px; }
+.controls { display: flex; justify-content: center; margin-top: 38px; } .game-button { width: min(100%, 290px); padding: 17px 24px; border: 0; border-radius: 50px; font-size: 27px; font-weight: 700; cursor: pointer; } .start-button { background: linear-gradient(110deg, #8151f5, #5b2de5); color: white; box-shadow: 0 13px 22px #6251e74d; } .stop-button { background: #d66d8b; color: white; } .result { margin-top: 14px; color: #6960c8; font-size: 17px; font-weight: 700; }
+@media (max-width: 850px) { .game-shell { grid-template-columns: minmax(0, 1fr); gap: 34px; padding: 40px 16px; justify-items: center; } .attempts-panel { order: 2; width: min(100%, 470px); } .game-card { order: 1; max-width: 540px; } .game-card h1 { font-size: clamp(38px, 8vw, 54px); } .instruction { margin: 8px 0 25px; font-size: 17px; } .clock { margin-top: 25px; } .controls { margin-top: 30px; } .game-button { width: min(100%, 290px); font-size: 23px; } }
+@media (max-width: 1000px) { .clock { width: min(100%, 480px); border-width: 12px; border-bottom-width: 16px; border-radius: 72px; } .clock-screen { min-height: 145px; border-radius: 48px; } .clock-face { font-size: clamp(72px, 16vw, 110px); } .clock-unit { font-size: 48px; } .clock-top i { width: 54px; height: 28px; } .clock-top b { width: 105px; height: 28px; } .clock-smile { height: 20px; } .clock-smile b { height: 18px; } }
